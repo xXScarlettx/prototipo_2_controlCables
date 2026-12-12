@@ -335,7 +335,7 @@ html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5
 .espgb select{width:auto;min-width:170px;font-weight:600}.esppc{margin-left:auto;font:700 18px/1 ui-monospace,Menlo,Consolas,monospace;color:#2f5d9c;background:light-dark(#e8eef7,rgba(47,93,156,.25));padding:6px 10px;border-radius:8px}.esppc.alto{color:#b32d2d;background:light-dark(#fbe4e4,rgba(214,69,69,.25))}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .espbar{height:14px;border-radius:7px;background:light-dark(#e6ebf2,rgba(255,255,255,.1));overflow:hidden;display:flex}.espbar i{display:block;height:100%}
 .espbar .b1,.esplg .b1{background:#2f5d9c}.espbar .b2,.esplg .b2{background:#f5b800}.esplg .b0{background:light-dark(#e6ebf2,rgba(255,255,255,.18));border:1px solid var(--line)}
-.espbar.alto .b2,.esplg.alto .b2{background:#d64545}
+.espbar .b3,.esplg .b3{background:#8a97a8}.espbar.alto .b2,.esplg.alto .b2{background:#d64545}
 .esplg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute)}.esplg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}.esplg b{color:var(--ink);margin-left:4px}
 .esprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.esprow select{width:auto;min-width:130px}
 .esptb{width:100%;border-collapse:collapse;font-size:15px}.esptb td{padding:8px 0;border-top:1px solid var(--line)}.esptb td:last-child{text-align:right}
@@ -909,19 +909,25 @@ async function calcEspacio(){if(S.espCalc)return;S.espCalc=true;try{const tam={}
   const regS=new Set();for(const m of Object.values(S.maq))urlsEn(m.ref,[]).forEach(x=>regS.add(x));
   let reg=0,pre=0;for(const k in tam){if(regS.has(k))reg+=tam[k];else pre+=tam[k]}
   const nPre=Object.values(S.pre).filter(p=>urlsEn(p.salida,[]).length||urlsEn(p.regreso,[]).length).length;
-  S.esp={reg,pre,nPre,tam};const L=limpiables(S.limp&&S.limp.meses!=null?S.limp.meses:6);S.esp.limpN=L.n;S.esp.limpB=L.b}
+  let db=null;if(sb&&!S.local){try{const r=await sb.rpc('espacio_db');if(!r.error&&r.data)db={total:+r.data.total||0,datos:+r.data.datos||0}}catch(x){}}
+  S.esp={reg,pre,nPre,tam,db};const L=limpiables(S.limp&&S.limp.meses!=null?S.limp.meses:6);S.esp.limpN=L.n;S.esp.limpB=L.b}
   catch(e){S.esp={reg:0,pre:0,nPre:0,tam:{},err:(e&&e.message)||'error'};toast('No se pudo leer el espacio usado')}
   finally{S.espCalc=false}if(ruta()[0]==='espacio')render()}
 function rEspacio(){const E=S.esp;let GB=Math.min(10,Math.max(1,+S.espGB||1));if(!E&&!S.espCalc)setTimeout(calcEspacio,0);const LIM=GB*1073741824;
-  const h=`<div class="head phead"><h1>Espacio</h1><p class="sum">Fotos guardadas en la nube · límite de ${GB} GB</p></div>`;
+  const h=`<div class="head phead"><h1>Espacio</h1><p class="sum">Fotos y base de datos en la nube</p></div>`;
   if(!E)return h+`<section class="mcard eqbox"><p class="hint" style="margin:0">Calculando el espacio usado…</p></section>`;
   const tot=E.reg+E.pre,pc=Math.min(100,tot/LIM*100),lib=Math.max(0,LIM-tot),porP=E.nPre?E.pre/E.nPre:1.6*1048576,quedan=Math.floor(lib/porP),alerta=pc>=80;
   const meses=S.limp&&S.limp.meses!=null?S.limp.meses:6;
   return h+`${alerta?`<div class="espal" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.4v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vas en ${Math.round(pc)} %. Limpia fotos antiguas o amplía el plan antes de llenarlo.</span></div>`:''}
-  <section class="mcard eqbox espc"><div class="espn"><b class="mono">${mbTxt(tot)}</b><span>usados de</span><label class="espgb"><span class="sr">Límite de espacio</span><select id="espgb">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<option value="${g}" ${g===GB?'selected':''}>${g} GB · ${Math.min(100,Math.round(tot/(g*1073741824)*100))} % usado</option>`).join('')}</select></label><span class="esppc${alerta?' alto':''}">${Math.round(pc)} %</span></div>
+  <section class="mcard eqbox espc"><h2 class="h2" style="margin:0">Fotos</h2><div class="espn"><b class="mono">${mbTxt(tot)}</b><span>usados de</span><label class="espgb"><span class="sr">Límite de espacio</span><select id="espgb">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<option value="${g}" ${g===GB?'selected':''}>${g} GB · ${Math.min(100,Math.round(tot/(g*1073741824)*100))} % usado</option>`).join('')}</select></label><span class="esppc${alerta?' alto':''}">${Math.round(pc)} %</span></div>
   <div class="espbar${alerta?' alto':''}" role="img" aria-label="${Math.round(pc)} por ciento usado"><i style="width:${E.reg/LIM*100}%" class="b1"></i><i style="width:${E.pre/LIM*100}%" class="b2"></i></div>
   <div class="esplg${alerta?' alto':''}"><span><i class="b1"></i>Registro de equipos <b>${mbTxt(E.reg)}</b></span><span><i class="b2"></i>Préstamos <b>${mbTxt(E.pre)}</b></span><span><i class="b0"></i>Libre <b>${mbTxt(lib)}</b></span></div>
   ${E.err?`<p class="err" style="margin:0">No se pudo leer el espacio: ${esc(E.err)}</p>`:''}<p class="hint" style="margin:0">Alcanza para unos <b>${quedan.toLocaleString('es-CL')}</b> préstamos más.</p></section>
+  ${E.db?(()=>{const DL=500*1048576,dp=Math.min(100,E.db.total/DL*100),sis=Math.max(0,E.db.total-E.db.datos),alto=dp>=80;return `<section class="mcard eqbox espc"><h2 class="h2" style="margin:0">Base de datos</h2>
+  <div class="espn"><b class="mono" style="font-size:24px">${mbTxt(E.db.total)}</b><span>de 500 MB · límite del plan gratis</span><span class="esppc${alto?' alto':''}">${dp<1?dp.toFixed(1).replace('.',','):Math.round(dp)} %</span></div>
+  <div class="espbar${alto?' alto':''}" role="img" aria-label="${Math.round(dp)} por ciento de la base de datos usado"><i class="b3" style="width:${sis/DL*100}%"></i><i class="b1" style="width:${E.db.datos/DL*100}%"></i></div>
+  <div class="esplg"><span><i class="b3"></i>Estructura del sistema <b>${mbTxt(sis)}</b></span><span><i class="b1"></i>Tus datos (equipos, préstamos, correos) <b>${mbTxt(E.db.datos)}</b></span></div>
+  <p class="hint" style="margin:0">Si la base llega a 500 MB, Supabase la deja en solo lectura: se puede ver todo, pero no guardar nada nuevo.</p></section>`})():''}
   <section class="mcard eqbox"><h2 class="h2" style="margin-top:0">Limpieza automática</h2>
   <label class="esprow">Borrar las fotos de préstamos cerrados hace más de <select id="limpm" aria-label="Meses">${[3,6,12,0].map(v=>`<option value="${v}" ${v===(S.limpTmp??meses)?'selected':''}>${v?v+' meses':'Nunca'}</option>`).join('')}</select></label>
   <p class="hint">Los datos del préstamo se mantienen en Registro. La ficha PDF ya quedó en los correos enviados.</p>
