@@ -145,7 +145,7 @@ html.btn-neu .pri:not(.savebar .pri):active{box-shadow:inset 4px 4px 10px light-
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <header class="top"><a class="brand" href="#panel" aria-label="Control de cables · Renta Electric Chile, ir al inicio"><img class="blogo" src="img/logo-renta-electric.png" alt="Renta Electric Chile" width="217" height="51"><span class="bsep" aria-hidden="true"></span><span class="btit"><b>CONTROL DE CABLES</b><small>Control y trazabilidad de equipos</small></span></a>
-<nav id="nav" aria-label="Secciones"><a href="#panel" data-r="panel">Inicio</a><a href="#devolver" data-r="devolver">Devolver</a><a href="#registro" data-r="registro">Registro</a><a href="#flujo" data-r="flujo">Flujo</a><a href="#perfiles" data-r="perfiles">Perfiles</a><a href="#entrar" data-r="entrar">Encargado</a></nav><button class="tema" id="ajustes" type="button" data-a="ajustes" aria-label="Apariencia: estilo y colores" title="Apariencia"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.8" cy="9.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17.2l5.2-5.6 4.1 4.4 2.3-2.3 5.2 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
+<nav id="nav" aria-label="Secciones"><a href="#panel" data-r="panel">Inicio</a><a href="#devolver" data-r="devolver">Devolver</a><a href="#registro" data-r="registro">Registro</a><a href="#flujo" data-r="flujo">Flujo</a><a href="#perfiles" data-r="perfiles">Perfiles</a><a href="#espacio" data-r="espacio">Espacio</a><a href="#entrar" data-r="entrar">Encargado</a></nav><button class="tema" id="ajustes" type="button" data-a="ajustes" aria-label="Apariencia: estilo y colores" title="Apariencia"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.8" cy="9.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17.2l5.2-5.6 4.1 4.4 2.3-2.3 5.2 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
 <div id="intro" aria-hidden="true" title="Toca para entrar"><div class="inw"><div class="inlg"><img id="inimg" alt=""></div><i class="inbar"></i><small>CONTROL DE CABLES</small></div></div>
 <script>(function(){var d=document.getElementById('intro'),l=document.querySelector('.blogo'),im=document.getElementById('inimg');if(!d)return;var enc=false,vista=false;try{enc=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)});vista=sessionStorage.getItem('cc-intro')==='1';sessionStorage.setItem('cc-intro','1')}catch(e){}if(!enc||vista||/^#(usuario|devolver)/.test(location.hash)){d.parentNode.removeChild(d);return}if(l){im.src=l.src;d.querySelector('.inlg').style.setProperty('--lgm','url("'+l.src+'")')}var fin=function(){if(d&&d.parentNode)d.parentNode.removeChild(d);d=null};d.addEventListener('click',fin);setTimeout(fin,3400)})();</script>
 <div id="banner" class="banner" role="status" hidden></div>
@@ -331,6 +331,16 @@ html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5
 .who .av{width:40px;height:40px}.side{gap:8px!important}.sideb button{min-height:38px}.toast{bottom:auto!important;top:76px}}
 @media(max-width:899px){.regwrap{display:flex;flex-direction:column;gap:14px}.regtab{order:-1}}
 @media(max-width:760px){.fil button.on{box-shadow:none;border-color:#f5b800!important}}
+.espc{display:grid;gap:12px}.espn{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.espn b{font-size:30px;color:var(--ink)}.espn span{color:var(--mute)}
+.espgb select{width:auto;min-width:170px;font-weight:600}.esppc{margin-left:auto;font:700 18px/1 ui-monospace,Menlo,Consolas,monospace;color:#2f5d9c;background:light-dark(#e8eef7,rgba(47,93,156,.25));padding:6px 10px;border-radius:8px}.esppc.alto{color:#b32d2d;background:light-dark(#fbe4e4,rgba(214,69,69,.25))}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.espbar{height:14px;border-radius:7px;background:light-dark(#e6ebf2,rgba(255,255,255,.1));overflow:hidden;display:flex}.espbar i{display:block;height:100%}
+.espbar .b1,.esplg .b1{background:#2f5d9c}.espbar .b2,.esplg .b2{background:#f5b800}.esplg .b0{background:light-dark(#e6ebf2,rgba(255,255,255,.18));border:1px solid var(--line)}
+.espbar.alto .b2,.esplg.alto .b2{background:#d64545}
+.esplg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute)}.esplg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}.esplg b{color:var(--ink);margin-left:4px}
+.esprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.esprow select{width:auto;min-width:130px}
+.esptb{width:100%;border-collapse:collapse;font-size:15px}.esptb td{padding:8px 0;border-top:1px solid var(--line)}.esptb td:last-child{text-align:right}
+.dan2{color:var(--bad)!important;border-color:var(--bad)!important;background:transparent!important}
+.espal{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff4cc,#3a3000);color:light-dark(#5a4300,#ffe08a);border:1px solid #f5b800;border-left:4px solid #f5b800;border-radius:12px;padding:12px 14px;margin-bottom:16px}.espal svg{width:22px;height:22px;flex:none}
 .tstbtn{min-height:34px;padding:6px 12px 6px 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-color:var(--line)!important}.tstbtn svg{width:18px;height:18px;color:#f5b800}
 .dlg{position:relative;animation:dlS .35s .78s}.dlg img{height:46px;width:auto;display:block}
 .dl1{position:absolute;left:0;top:0;clip-path:inset(0 52% 0 0);animation:dlL .8s cubic-bezier(.3,1.3,.5,1) both}.dl2{clip-path:inset(0 0 0 48%);animation:dlR .8s cubic-bezier(.3,1.3,.5,1) both}
@@ -453,7 +463,7 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'?h:'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:'panel']}
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r));a.hidden=cliVista()?!['devolver','entrar'].includes(a.dataset.r):['devolver','flujo'].includes(a.dataset.r);if(a.dataset.r==='entrar')a.textContent=rol==='encargado'?'Cuenta':'Encargado'});
@@ -465,7 +475,7 @@ function render(){
   if(!$('#ov').hidden&&SS&&SS.kind==='sal')return;
   if(r==='entrar'){$('#main').innerHTML=rEntrar();return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
-  $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='equipo'?rFicha(arg):rDevolver(arg);
+  $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
 }
 function rSide(){
@@ -886,6 +896,37 @@ function sCodigo(id){
 }
 function resultado(p){if(p.estado==='en_uso')return 'En uso';if(p.estado==='por_revisar')return 'Por revisar';if(p.estado==='incidencia')return 'Incidencia abierta';if(p.resultado==='incidencia')return 'Incidencia resuelta';return p.atraso?'Conforme, con atraso':'Conforme'}
 const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='incidencia'||p.resultado==='incidencia'||p.atraso)?'bad':'ok';
+
+function mbTxt(b){const m=b/1048576;return m>=1000?(m/1024).toFixed(2).replace('.',',')+' GB':(m<10?m.toFixed(1).replace('.',','):Math.round(m))+' MB'}
+
+function pathDe(u){if(!u||typeof u!=='string'||!u.includes(PUB))return null;try{return decodeURIComponent(u.split(PUB)[1].split('?')[0])}catch(e){return null}}
+function urlsEn(o,out){if(!o)return out;if(typeof o==='string'){const p=pathDe(o);if(p)out.push(p)}else if(typeof o==='object')for(const k in o)urlsEn(o[k],out);return out}
+function limpiables(meses){const E=S.esp;if(!E||!meses)return{n:0,b:0,L:[]};const lim=Date.now()-meses*30.44*864e5,L=[];let b=0;
+  for(const p of Object.values(S.pre)){if(p.estado!=='cerrado')continue;const t=p.revisadoEn||p.devueltoEn||p.creado||0;if(!t||t>lim)continue;const ps=[...urlsEn(p.salida,[]),...urlsEn(p.regreso,[])].filter(x=>E.tam[x]!=null);if(!ps.length)continue;L.push({p,ps});for(const x of ps)b+=E.tam[x]}
+  return{n:L.length,b,L}}
+async function calcEspacio(){if(S.espCalc)return;S.espCalc=true;try{const tam={};
+  if(sb&&!S.local){const st=sb.storage.from('fotos');const rec=async(dir,nv)=>{let off=0;for(;;){const{data,error}=await st.list(dir,{limit:1000,offset:off});if(error)throw error;for(const f of data||[]){const ruta=dir?dir+'/'+f.name:f.name;if(f.id&&f.metadata)tam[ruta]=+f.metadata.size||0;else if(nv<4)await rec(ruta,nv+1)}if(!data||data.length<1000)break;off+=1000}};await rec('',0)}
+  const regS=new Set();for(const m of Object.values(S.maq))urlsEn(m.ref,[]).forEach(x=>regS.add(x));
+  let reg=0,pre=0;for(const k in tam){if(regS.has(k))reg+=tam[k];else pre+=tam[k]}
+  const nPre=Object.values(S.pre).filter(p=>urlsEn(p.salida,[]).length||urlsEn(p.regreso,[]).length).length;
+  S.esp={reg,pre,nPre,tam};const L=limpiables(S.limp&&S.limp.meses!=null?S.limp.meses:6);S.esp.limpN=L.n;S.esp.limpB=L.b}
+  catch(e){S.esp={reg:0,pre:0,nPre:0,tam:{},err:(e&&e.message)||'error'};toast('No se pudo leer el espacio usado')}
+  finally{S.espCalc=false}if(ruta()[0]==='espacio')render()}
+function rEspacio(){const E=S.esp;let GB=Math.min(10,Math.max(1,+S.espGB||1));if(!E&&!S.espCalc)setTimeout(calcEspacio,0);const LIM=GB*1073741824;
+  const h=`<div class="head phead"><h1>Espacio</h1><p class="sum">Fotos guardadas en la nube · límite de ${GB} GB</p></div>`;
+  if(!E)return h+`<section class="mcard eqbox"><p class="hint" style="margin:0">Calculando el espacio usado…</p></section>`;
+  const tot=E.reg+E.pre,pc=Math.min(100,tot/LIM*100),lib=Math.max(0,LIM-tot),porP=E.nPre?E.pre/E.nPre:1.6*1048576,quedan=Math.floor(lib/porP),alerta=pc>=80;
+  const meses=S.limp&&S.limp.meses!=null?S.limp.meses:6;
+  return h+`${alerta?`<div class="espal" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.4v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vas en ${Math.round(pc)} %. Limpia fotos antiguas o amplía el plan antes de llenarlo.</span></div>`:''}
+  <section class="mcard eqbox espc"><div class="espn"><b class="mono">${mbTxt(tot)}</b><span>usados de</span><label class="espgb"><span class="sr">Límite de espacio</span><select id="espgb">${[1,2,3,4,5,6,7,8,9,10].map(g=>`<option value="${g}" ${g===GB?'selected':''}>${g} GB · ${Math.min(100,Math.round(tot/(g*1073741824)*100))} % usado</option>`).join('')}</select></label><span class="esppc${alerta?' alto':''}">${Math.round(pc)} %</span></div>
+  <div class="espbar${alerta?' alto':''}" role="img" aria-label="${Math.round(pc)} por ciento usado"><i style="width:${E.reg/LIM*100}%" class="b1"></i><i style="width:${E.pre/LIM*100}%" class="b2"></i></div>
+  <div class="esplg${alerta?' alto':''}"><span><i class="b1"></i>Registro de equipos <b>${mbTxt(E.reg)}</b></span><span><i class="b2"></i>Préstamos <b>${mbTxt(E.pre)}</b></span><span><i class="b0"></i>Libre <b>${mbTxt(lib)}</b></span></div>
+  ${E.err?`<p class="err" style="margin:0">No se pudo leer el espacio: ${esc(E.err)}</p>`:''}<p class="hint" style="margin:0">Alcanza para unos <b>${quedan.toLocaleString('es-CL')}</b> préstamos más.</p></section>
+  <section class="mcard eqbox"><h2 class="h2" style="margin-top:0">Limpieza automática</h2>
+  <label class="esprow">Borrar las fotos de préstamos cerrados hace más de <select id="limpm" aria-label="Meses">${[3,6,12,0].map(v=>`<option value="${v}" ${v===(S.limpTmp??meses)?'selected':''}>${v?v+' meses':'Nunca'}</option>`).join('')}</select></label>
+  <p class="hint">Los datos del préstamo se mantienen en Registro. La ficha PDF ya quedó en los correos enviados.</p>
+  <table class="esptb"><tr><td>Préstamos que se limpiarían hoy</td><td class="mono">${E.limpN||0}</td></tr><tr><td>Espacio que se libera</td><td class="mono">${mbTxt(E.limpB||0)}</td></tr></table>
+  <div class="esprow" style="margin-top:12px"><button class="pri" data-a="limpsave">Guardar</button><button class="dan2" data-a="limpya">Limpiar ahora</button></div></section>`}
 function rRegistro(){if(rol==='encargado'&&!S.mest)setTimeout(()=>comprobarCorreo(false),0);
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='r'?'Recordatorio 1 día antes':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
@@ -1070,7 +1111,7 @@ document.addEventListener('input',e=>{if(!AP_D||!e.target)return;const id=e.targ
 {let hv=null;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('#sh .swo[data-a^=ap]');if(!AP_D)return;if(!b){if(AP_H){AP_H=null;clearTimeout(hv);apSync();document.querySelectorAll('.swo.prev').forEach(x=>x.classList.remove('prev'))}return}
   clearTimeout(hv);hv=setTimeout(()=>{if(!AP_D)return;const t={...AP_D},k=b.dataset.k;if(b.dataset.a==='apest'){t.estilo=k;if(k==='foto'&&!t.foto)t.estilo='vidrio'}else if(b.dataset.a==='apcol')t.color=COLS[k]&&COLS[k].v?{...COLS[k].v}:null;else t.bst=k||null;
    document.querySelectorAll('.swo.prev').forEach(x=>x.classList.remove('prev'));b.classList.add('prev');AP_H=b.querySelector('b').textContent;apUsar(t);const tag=document.querySelector('#apprev .aptag');if(tag)tag.textContent='Vista previa: '+AP_H},650)})}
-document.addEventListener('change',async e=>{if(e.target&&e.target.id==='apbor'&&AP_D){const c=$('#apcolor');AP_D.color={c:(AP_D.color&&AP_D.color.c)||(c&&c.value)||'#2f5d9c',...(e.target.checked?{borde:1}:{})};apSync();return}
+document.addEventListener('change',async e=>{if(e.target&&e.target.id==='espgb'){S.espGB=+e.target.value;render();const ok=await put('config','espacio',{gb:S.espGB,meses:S.limp&&S.limp.meses!=null?S.limp.meses:6});toast(ok?`Límite de ${S.espGB} GB guardado`:'No se pudo guardar el límite');return}if(e.target&&e.target.id==='limpm'){S.limpTmp=+e.target.value;if(S.esp){const L=limpiables(S.limpTmp);S.esp.limpN=L.n;S.esp.limpB=L.b;render();const sel=$('#limpm');if(sel)sel.value=S.limpTmp}return}if(e.target&&e.target.id==='apbor'&&AP_D){const c=$('#apcolor');AP_D.color={c:(AP_D.color&&AP_D.color.c)||(c&&c.value)||'#2f5d9c',...(e.target.checked?{borde:1}:{})};apSync();return}
 if(e.target&&e.target.id==='apfotoin'&&AP_D){const f=e.target.files&&e.target.files[0];if(!f)return;try{const im=await cargar(f),k=Math.min(1,1600/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);AP_D.foto=c.toDataURL('image/jpeg',.72);AP_D.estilo='foto';apSync();toast('Foto lista: toca Aplicar para guardarla')}catch(x){toast('No se pudo leer esa foto.')}return}if(e.target.id==='avfile'){const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);sAvEdit(u,u);return}
 const b=e.target;if(!b||b.dataset.a!=='ctog')return;const c=b.dataset.c,k=b.dataset.k;b.blur();await put('config','correos',{...S.cor,lista:DEST().map(x=>x.m===c?{...x,[k]:b.checked}:x)});toast(b.checked?'Activado':'Desactivado')});
 document.addEventListener('click',async e=>{
@@ -1098,6 +1139,15 @@ document.addEventListener('click',async e=>{
     let hx='';try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(i.value));hx=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){er.textContent='Este navegador no permite verificarla.';break}
     if(hx!=='060223f4b0898f2275b19ff1d0d124bc25a591be0326f736c88ee5766747ac8f'){er.textContent='Contraseña incorrecta.';i.value='';i.focus();break}
     try{sessionStorage.setItem('cc-tst','1')}catch(x){}const q=$('#tsq');if(q)q.remove();const t=document.createElement('button');t.dataset.a='testdev';document.body.appendChild(t);t.click();t.remove();break}
+  case 'limpsave':{const v=+(($('#limpm')||{}).value??6);S.limp={meses:v};S.limpTmp=null;const ok=await put('config','espacio',{gb:+S.espGB||1,meses:v});toast(ok?(v?`Limpieza: fotos de más de ${v} meses`:'Limpieza desactivada'):'No se pudo guardar');break}
+  case 'limpya':{if(!S.esp)break;const v=+(($('#limpm')||{}).value??6);if(!v){toast('Elige cuántos meses guardar');break}const L=limpiables(v);if(!L.n){toast('No hay fotos para limpiar con ese plazo');break}let q=$('#lpq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='lpq';q.dataset.a='limpno';q.dataset.m=v;q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="lpt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="lpt">¿Borrar las fotos de ${L.n} ${L.n===1?'préstamo':'préstamos'}?</p><p class="pbmail">Se liberan ${mbTxt(L.b)}</p><small>Son préstamos cerrados hace más de ${v} meses. Sus datos quedan en Registro, pero sus fotos se borran para siempre.</small><p class="err" id="lperr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="limpno">Cancelar</button><button class="dan" data-a="limpok">Borrar fotos</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=limpno]').focus();break}
+  case 'limpno':{const q=$('#lpq');if(b.id==='lpq'&&e.target!==b)break;if(q)q.remove();break}
+  case 'limpok':{const q=$('#lpq'),v=+(q&&q.dataset.m||6),L=limpiables(v),er=$('#lperr');b.disabled=true;let hechos=0;
+    try{const todos=L.L.flatMap(x=>x.ps);for(let i=0;i<todos.length;i+=100){const{error}=await sb.storage.from('fotos').remove(todos.slice(i,i+100));if(error)throw error}
+      const borra=o=>{if(!o||typeof o!=='object')return o;const r=Array.isArray(o)?[]:{};for(const k in o){const x=o[k];r[k]=typeof x==='string'&&pathDe(x)?'':borra(x)}return r};
+      for(const x of L.L){if(await put('prestamos',x.p.id,{...x.p,salida:borra(x.p.salida),regreso:borra(x.p.regreso)}))hechos++}}
+    catch(x){b.disabled=false;if(er)er.textContent='No se pudo terminar: '+((x&&x.message)||'intenta de nuevo');break}
+    if(q)q.remove();S.esp=null;toast(`Fotos borradas de ${hechos} ${hechos===1?'préstamo':'préstamos'}`);render();break}
   case 'testdev':{const m=Object.values(S.maq).filter(x=>!x.baja).sort((a,b)=>(a.n||0)-(b.n||0))[0];const code=m?m.code:'M000';SS={kind:'reg',done:code,test:true,at:Date.now()};location.hash='devolver-'+code;break}
   case 'selmode':{if(!S.sel){S.sel=new Set();render();break}if(!S.sel.size){S.sel=null;render();break}b.dataset.a='selgo';b.click();b.dataset.a='selmode';break}
   case 'selcan':{S.sel=null;render();break}
@@ -1244,10 +1294,10 @@ const maqDeHash=()=>{const h=location.hash.slice(1);if(!/^(devolver|equipo|usuar
 let tCarga=null;const recargar=()=>{clearTimeout(tCarga);tCarga=setTimeout(cargarTodo,400)};
 async function cargarTodo(){
   if(!sb||rol!=='encargado')return;
-  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos','ultimo_n',...(me&&me.id?['avatar:'+me.id]:[])])]);
+  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos','ultimo_n','espacio',...(me&&me.id?['avatar:'+me.id]:[])])]);
   const er=a.error||b.error;if(er){banner('No pudimos leer los datos: '+er.message);return}
   if(portal)return;
-  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';S.ultN=+((cf.ultimo_n&&cf.ultimo_n.n)||0);S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};if(me&&cf['avatar:'+me.id]&&'url' in cf['avatar:'+me.id])me.avatarUrl=cf['avatar:'+me.id].url||'';S.ready=true;banner('');render();firmar();
+  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';if(cf.espacio){S.espGB=+cf.espacio.gb||1;S.limp={meses:cf.espacio.meses??6}}S.ultN=+((cf.ultimo_n&&cf.ultimo_n.n)||0);S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};if(me&&cf['avatar:'+me.id]&&'url' in cf['avatar:'+me.id])me.avatarUrl=cf['avatar:'+me.id].url||'';S.ready=true;banner('');render();firmar();
 }
 let canal=null;function suscribir(){if(canal||!sb)return;canal=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},recargar).on('postgres_changes',{event:'*',schema:'public',table:'prestamos'},recargar).subscribe()}
 async function abrirPortal(maq,codigo,silencioso){
