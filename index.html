@@ -1061,13 +1061,12 @@ function prBody(){const m=PR_D[PR_T];
   <div class="prgrid"><div class="prcol">
    <p class="aplbl">Canales</p><div class="prch"><label><input type="checkbox" id="prcor" ${m.correo?'checked':''}> Correo</label><label><input type="checkbox" id="prwa" ${m.wa?'checked':''}> WhatsApp</label></div>
    ${PR_T==='aviso'?`<p class="aplbl">Cuándo se envía</p><label class="esprow">Enviar <select id="prdias" aria-label="Días antes">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===m.dias?'selected':''}>${n===1?'1 día':n+' días'}</option>`).join('')}</select> antes de la devolución</label>`:''}
-   <p class="aplbl">Estilo de escritura</p><div class="prest">${Object.entries(PR_EST).map(([k,t])=>`<button data-a="prest" data-k="${k}" class="${m.estilo===k&&!m.editado?'on':''}">${t}</button>`).join('')}<span class="tag" id="prtag" ${m.editado?'':'hidden'}>Personalizado</span></div>
    ${m.correo?`<label class="f">Asunto del correo<input id="prasu" value="${esc(m.asunto)}"></label>`:''}
    <label class="f">Mensaje<textarea id="prcue" rows="9">${esc(m.cuerpo)}</textarea></label>
    <p class="aplbl" style="margin-top:6px">Insertar dato automático</p><div class="prvars">${['cliente','equipo','codigo_equipo','codigo','entrega','devolucion',...(PR_T==='aviso'?['cuando']:[]),'link',...(PR_T==='ficha'?['resultado']:[]),'empresa'].map(v=>`<button data-a="prvar" data-k="${v}">{${v}}</button>`).join('')}</div>
   </div><div class="prcol prprev"><p class="aplbl">Vista previa · con datos de ejemplo</p><div id="prprev">${prPrev()}</div></div></div>`}
 function sProceso(){PR_D=procAct();PR_T='prestamo';
-  abrir(`<div class="shh"><h2>Proceso</h2>${X}</div><p class="hint" style="margin:-4px 0 12px">Mensajes predeterminados de cada paso del préstamo. Elige el estilo, edita el texto y mira cómo le llega al cliente.</p><div id="prbody">${prBody()}</div>
+  abrir(`<div class="shh"><h2>Proceso</h2>${X}</div><p class="hint" style="margin:-4px 0 12px">Mensajes predeterminados de cada paso del préstamo. Edita el texto y mira cómo le llega al cliente.</p><div id="prbody">${prBody()}</div>
   <div class="shf"><button data-a="prrst">Restablecer</button><span style="flex:1"></span><button data-a="cerrar">Cancelar</button><button class="pri" data-a="prok">Guardar</button></div>`,'Proceso');$('#sh').classList.add('shwide')}
 function prRe(){const b=$('#prbody');if(b)b.innerHTML=prBody()}
 function sAjustes(){AP_0=apLeer();AP_D=JSON.parse(JSON.stringify(AP_0));AP_H=null;
