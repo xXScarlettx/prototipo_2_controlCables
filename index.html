@@ -347,6 +347,9 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .demot button{display:flex;align-items:center;gap:10px;background:#fff8e1!important;color:#3d2e00!important;border:1.5px dashed #d9a400!important;border-radius:10px;height:auto;min-height:40px;padding:6px 12px;font-weight:400}
 .demot b{font-size:14px}.demot i{font-style:normal;font-size:16px;font-weight:700;letter-spacing:.06em}.demot small{font-size:12px;color:#6b4e00}
 @media(max-width:640px){.demot button{flex:1 1 100%;justify-content:space-between}}
+.prnota{list-style:none;margin:8px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#f6f8fb,#0e1a2c);display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.prnota li{padding-left:18px;position:relative}.prnota li::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:#b3b3b3}
+.prnota li.on::before{background:#22b36b}.prnota li.gen{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}.prnota li.gen::before{display:none}.prnota b{color:var(--ink)}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -935,7 +938,7 @@ async function sCorreoFicha(id,canc){
   <div class="mprev mfic">
    <p class="mlab">Para</p>
    <div class="mgrp"><p class="mgt">Correos de encargados <span class="hint">(registrados con "Ficha PDF" marcado)</span></p>${lista.length?`<ul class="mlist">${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Ninguno marcado en Registro.</p>'}</div>
-   <div class="mgrp"><p class="mgt">Incluir a quien recibió</p>${cli?`<label class="chk"><input type="checkbox" id="mcli" checked> ${esc(cli)}</label>`:'<p class="hint">Este préstamo no tiene correo de quien recibe.</p>'}</div>
+   <div class="mgrp"><p class="mgt">Incluir a quien recibió</p>${cli?`<label class="chk"><input type="checkbox" id="mcli" ${procAct().ficha.correo!==false?'checked':''}> ${esc(cli)}</label>${procAct().ficha.correo===false?'<p class="hint" style="margin:4px 0 0">Desmarcado porque en Proceso › Ficha PDF el correo está apagado.</p>':''}`:'<p class="hint">Este préstamo no tiene correo de quien recibe.</p>'}</div>
    <div class="mgrp"><p class="mgt">¿Quieres agregar otros correos?</p><div class="prow"><input id="mxin" type="email" inputmode="email" autocomplete="off" placeholder="nombre@correo.com" aria-label="Agregar otro correo"><button data-a="mxadd">Agregar</button></div><p class="err" id="mxerr" role="alert"></p><ul class="mlist" id="mxl"></ul></div>
    <dl class="mdl"><div><dt>Asunto</dt><dd>Ficha del préstamo del equipo ${esc(nom)}</dd></div><div><dt>Equipo</dt><dd>${esc(nom)} <span class="mono hint">${esc(p.maquina)}</span></dd></div><div><dt>Adjunto</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
   </div>
@@ -1102,10 +1105,14 @@ function prPrev(){const m=PR_D[PR_T],d=m.dias||1,asu=prFill(m.asunto,d),cue=prFi
   return `${m.correo?`<div class="prmail"><div class="prmh"><img src="img/logo-renta-electric.png" alt=""><span>Correo</span></div><div class="prmb"><small>Asunto</small><b>${esc(asu)}</b><p>${lineas}</p>${PR_T==='ficha'?'<span class="pratt">📎 ficha-M001-2026-12-19.pdf</span>':''}</div></div>`:''}
   ${m.wa?`<div class="prwa"><div class="prwah"><span class="prwav">AP</span><b>Ana Pérez</b><small>WhatsApp</small></div><div class="prwab"><div class="prbub">${lineas}<span class="prhr">10:32 ✓✓</span></div></div>${PR_T==='ficha'?'<p class="hint" style="margin:6px 0 0">El PDF se adjunta a mano en WhatsApp: el botón abre el chat con el mensaje listo.</p>':''}</div>`:''}
   ${!m.correo&&!m.wa?'<p class="empty1">Este mensaje está desactivado en los dos canales.</p>':''}`}
+function notaCanal(m){const Q={prestamo:'el correo con su código de préstamo',aviso:'el recordatorio automático antes de la devolución',devolucion:'el aviso de que recibimos sus fotos',ficha:'la ficha PDF por correo'}[PR_T]||'este correo';
+  const L=[];L.push(m.correo?`<li class="on"><b>Correo activo:</b> el cliente recibe ${Q}.</li>`:`<li><b>Correo apagado:</b> el cliente no recibe ${Q}${PR_T==='ficha'?' (al enviar la ficha, «Incluir a quien recibió» viene desmarcado; puedes marcarlo a mano)':''}.</li>`);
+  L.push(m.wa?'<li class="on"><b>WhatsApp activo:</b> aparece el botón verde para enviarlo tú.</li>':'<li><b>WhatsApp apagado:</b> el botón verde de esta etapa no aparece.</li>');
+  return `<ul class="prnota">${L.join('')}<li class="gen">Los encargados siguen recibiendo sus avisos internos aunque apagues los canales del cliente.</li></ul>`}
 function prBody(){const m=PR_D[PR_T];
   return `<div class="prtabs" role="tablist">${PR_MSG.map(([k,t,d])=>`<button role="tab" aria-selected="${k===PR_T}" class="${k===PR_T?'on':''}" data-a="prtab" data-k="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
   <div class="prgrid"><div class="prcol">
-   <p class="aplbl">Canales</p><div class="prch"><label><input type="checkbox" id="prcor" ${m.correo?'checked':''}> Correo</label><label><input type="checkbox" id="prwa" ${m.wa?'checked':''}> WhatsApp</label></div>
+   <p class="aplbl">Canales</p><div class="prch"><label><input type="checkbox" id="prcor" ${m.correo?'checked':''}> Correo</label><label><input type="checkbox" id="prwa" ${m.wa?'checked':''}> WhatsApp</label></div>${notaCanal(m)}
    ${PR_T==='aviso'?`<p class="aplbl">Cuándo se envía</p><label class="esprow">Enviar <select id="prdias" aria-label="Días antes">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===m.dias?'selected':''}>${n===1?'1 día':n+' días'}</option>`).join('')}</select> antes de la devolución</label>`:''}
    ${m.correo?`<label class="f">Asunto del correo<input id="prasu" value="${esc(m.asunto)}"></label>`:''}
    <label class="f">Mensaje<textarea id="prcue" rows="9">${esc(m.cuerpo)}</textarea></label>
