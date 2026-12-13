@@ -1278,7 +1278,7 @@ document.addEventListener('click',async e=>{
   case 'demoon':{const q=$('#tmq');if(q)q.remove();if(S.demo){toast('Ya estás en modo prueba');break}S.demo=true;S.sel=null;location.hash='#panel';render();toast('Modo prueba activado');break}
   case 'demooff':{location.hash='#panel';location.reload();break}
   case 'democli':cerrar();location.hash='#usuario-'+c;break;
-  case 'tktfill':{const i=$('#pcod');if(i){i.value=b.dataset.v;i.focus()}break}
+  case 'tktfill':{const i=$('#pcod');if(i)i.value=b.dataset.v;const e2=$('#perr');if(e2)e2.innerHTML='';break}
   case 'pfill':{const v={fcli:'Cliente de prueba',fmail:'cliente.prueba@ejemplo.cl',ftel:'+56 9 1234 5678'};for(const k in v){const i=$('#'+k);if(i)i.value=v[k]}const h=hoy(),fe=$('#fent'),fd=$('#fdev');if(fe)fe.value=h;if(fd)fd.value=masDias(h,7);toast('Datos de prueba listos');break}
   case 'nfill':{const i=$('#nnom');if(i){const n=Object.keys(S.maq).length+1;i.value='Equipo de prueba '+n}break}
   case 'dfill':{const v={marca:'Honda',modelo:'EU70is',serie:'PRUEBA-'+String(Date.now()).slice(-6),ubicacion:'Estante de prueba',notas:'Datos de prueba'};document.querySelectorAll('[data-fd]').forEach(i=>{const k=i.dataset.fd;if(v[k]==null||i.value)return;i.value=v[k];i.dispatchEvent(new Event('input',{bubbles:true}))});toast('Datos de prueba listos: toca Guardar');break}
@@ -1319,7 +1319,7 @@ document.addEventListener('click',async e=>{
   case 'pol':sPol();break;
   case 'rev':sRev(pid);break;
   case 'pentrar':{const v=($('#pcod')||{}).value||'',pe=$('#perr'),mal=t=>{if(pe)pe.innerHTML=`<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">${esc(t)}</p>`};if(!normCod(v)){mal('Escribe el código de préstamo.');break}
-    if(S.demo){const p=activo(c);if(p&&p.estado==='en_uso'&&normCod(p.codigo||'')===normCod(v)){S.demoPass=c;SS=null;render();toast('✓ Código aceptado (prueba)')}else mal('El código no coincide con el préstamo de prueba.');break}
+    if(S.demo){const p=activo(c);if(p&&p.estado==='en_uso'&&normCod(p.codigo||'')===normCod(v)){S.demoPass=c;SS=null;if(document.activeElement)document.activeElement.blur();render();toast('✓ Código aceptado (prueba)')}else mal('El código no coincide con el préstamo de prueba.');break}
     b.textContent='Revisando…';if(pe)pe.innerHTML='';const er=await abrirPortal(c,v,false);if(er){mal(er);b.textContent='Entrar'}else toast('✓ Código aceptado');break}
   case 'login':case 'signup':{const em=($('#lmail')||{}).value||'',pw=($('#lpass')||{}).value||'',le=$('#lerr');if(!em.trim()||pw.length<6){le.textContent='Escribe tu correo y una contraseña de al menos 6 caracteres.';break}le.textContent='';b.textContent=a==='login'?'Entrando…':'Creando…';
     const r=a==='login'?await sb.auth.signInWithPassword({email:em.trim(),password:pw}):await sb.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:BASE}});
