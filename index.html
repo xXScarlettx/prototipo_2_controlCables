@@ -336,6 +336,12 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .demofill svg{width:20px;height:20px}html.oscuro .demofill{background:#2a2410;color:#f5d36b}
 .tmbox{text-align:left}.tmop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin-top:10px;padding:12px 14px;height:auto;border-radius:10px;white-space:normal}
 .tmop span{font-size:13px;color:var(--mute);font-weight:400}.tmop:hover{border-color:#f5b800}
+.dfs{min-height:38px;font-size:14px;margin:0 0 10px;width:auto;padding:0 14px;text-decoration:none}
+.tkt{position:relative;background:#fff8e1;border:1.5px dashed #d9a400;border-radius:12px;padding:14px 16px 16px;margin:0 0 14px;color:#3d2e00}
+html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
+.tkh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a07800;margin-bottom:8px}
+.tkt dl{margin:0 0 12px;display:grid;gap:6px}.tkt dl div{display:flex;justify-content:space-between;gap:12px;font-size:14px}.tkt dt{opacity:.75}.tkt dd{margin:0;font-weight:600;text-align:right}
+.tkc{font-size:20px;letter-spacing:.08em}.tkn{margin:0;font-size:14px}.tkt .demofill{margin:0}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -519,7 +525,7 @@ function render(){
   if(r==='entrar'){$('#main').innerHTML=rEntrar();return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
   $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
-  if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda ni se envía. En cada pantalla de fotos usa «Rellenar con fotos de prueba».</span></div><button data-a="demooff">Salir</button></div>`);
+  if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda ni se envía. Usa los botones amarillos para autocompletar fotos, datos y el ticket del cliente.</span></div><button data-a="demooff">Salir</button></div>`);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
 }
 function rSide(){
@@ -677,7 +683,7 @@ async function procesarFoto(file){
 }
 function rDevolver(arg){
   const code=(arg||'').split('-')[0],foco=arg&&arg.includes('-')?arg:null,cli=cliVista();
-  if(cli&&code&&sb&&!(portal&&portal.maquina===code)&&!(SS&&SS.done===code))return rCodigo(code);
+  if(cli&&code&&sb&&!(portal&&portal.maquina===code)&&!(SS&&SS.done===code)&&!(S.demo&&S.demoPass===code))return rCodigo(code);
   const head=t=>`<div class="head">${cli?'':code?`<a class="back" href="#ficha-${esc(code)}">← Ver ficha completa</a>`:'<a class="back" href="#panel">← Panel</a>'}<h1>${t}</h1></div>`;
   if(code){
     const m=S.maq[code],p=m&&activo(code);
@@ -727,7 +733,7 @@ function rFicha(arg){
   else if(e.k==='libre')acc=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button>`;
   else if(e.k==='rev')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(p&&p.estado==='incidencia')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
-  else if(p)acc=`<p class="hint" style="margin:0 0 8px;width:100%">En uso: cuando quien lo recibió envíe la devolución con sus fotos, aquí aparecerá <b>Revisar y dar OK</b>.</p>${p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código ${esc(p.codigo)}</button><a class="btn" href="#usuario-${C}">Ver como usuario</a>`:''}`;
+  else if(p)acc=`<p class="hint" style="margin:0 0 8px;width:100%">En uso: cuando quien lo recibió envíe la devolución con sus fotos, aquí aparecerá <b>Revisar y dar OK</b>.</p>${S.demo&&p.estado==='en_uso'?`<a class="btn demofill dfs" href="#usuario-${esc(m.code)}">Devolver como cliente (ticket de prueba)</a>`:''}${p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código ${esc(p.codigo)}</button><a class="btn" href="#usuario-${C}">Ver como usuario</a>`:''}`;
   const ps=Object.values(S.pre).filter(x=>x.maquina===m.code).sort((a,b)=>b.creado-a.creado);
   return `<div class="head phead">${back}<h1>${esc(m.nombre)}</h1></div>
   <div class="mcode"><span>Código de la máquina</span><b class="mono">${C}</b><button data-a="copiar" data-l="${C}">Copiar</button><small>El usuario lo escribe en "Devolver" para abrir este equipo.</small></div>
@@ -738,7 +744,7 @@ function rFicha(arg){
   <section class="mcard eqbox"><h2 class="h2" style="margin-top:0">Fotos de registro</h2><p class="hint">Una foto de referencia de la máquina y de cada cable con su etiqueta ya pegada, más una foto general de los 6 cables juntos.</p>
   <div class="fotos">${bloqueFotos()}</div></section>
   <section class="mcard eqbox">
-  <h2 class="h2" style="margin-top:0">Datos del equipo</h2>
+  <h2 class="h2" style="margin-top:0">Datos del equipo</h2>${S.demo?'<button class="demofill dfs" data-a="dfill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Autocompletar datos de prueba</button>':''}
   <div class="two">${CAMPOS.map(([k,l,ph])=>`<label class="f">${l}<input data-fd="${k}" value="${esc(D.v[k]||'')}" placeholder="${ph}" autocomplete="off"></label>`).join('')}
   <label class="f" style="grid-column:1/-1">Notas<textarea data-fd="notas" rows="2" placeholder="Viene con maletín y 2 llaves">${esc(D.v.notas||'')}</textarea></label>
 </div>
@@ -862,10 +868,13 @@ function rFlujo(){
   <h2 class="h2">Flujo del usuario y cierre</h2><p class="hint">Desde que el usuario escanea un cable hasta que el encargado cierra el préstamo. El usuario entra con el código de préstamo; el encargado, desde su celular, usa el mismo flujo con el botón Ingresar estado.</p>${sv(632,f2,'Flujo del usuario y cierre')}`;
 }
 
+function tktPrueba(code){const m=S.maq[code],p=m&&activo(code);
+  if(!p||p.estado!=='en_uso')return `<div class="tkt"><div class="tkh">Ticket de prueba</div><p class="tkn">Este equipo no tiene un préstamo de prueba abierto. Préstalo primero en modo prueba.</p></div>`;
+  return `<div class="tkt"><div class="tkh">Ticket de prueba</div><dl><div><dt>Equipo</dt><dd>${esc(m.nombre)} · <span class="mono">${esc(code)}</span></dd></div><div><dt>Cliente</dt><dd>${esc(p.cliente||'—')}</dd></div><div><dt>Código de préstamo</dt><dd class="mono tkc">${esc(p.codigo||'—')}</dd></div></dl>${p.codigo?`<button class="demofill" data-a="tktfill" data-v="${esc(p.codigo)}">Autocompletar con este ticket</button>`:''}</div>`}
 function rCodigo(code){
   const enc=rol==='encargado';
   return `<div class="head">${enc?'<a class="back" href="#panel">← Volver al panel (estás viendo como usuario)</a>':''}<h1>Devolver equipo</h1></div>
-  <section class="stage"><p class="stt">Equipo <span class="mono">${esc(code)}</span></p><p class="hint">Ingresa el código de préstamo que te dio el encargado.</p>
+  ${S.demo?tktPrueba(code):''}<section class="stage"><p class="stt">Equipo <span class="mono">${esc(code)}</span></p><p class="hint">Ingresa el código de préstamo que te dio el encargado.</p>
   <input id="pcod" class="pcod" placeholder="K7P-4XQ" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" aria-label="Código de préstamo">
   <div id="perr" aria-live="polite"></div><button class="pri big" data-a="pentrar" data-c="${esc(code)}">Entrar</button></section>`;
 }
@@ -941,7 +950,7 @@ function sCodigo(id){
   const msg=procTexto('prestamo',p).txt;
   abrir(`<div class="shh"><h2>Préstamo creado</h2>${X}</div><p class="sub">Envía este código a ${esc(p.cliente)}. Lo necesita para devolver el equipo, y deja de servir cuando la devolución se envía.</p>
   <p class="codg mono">${esc(p.codigo)}</p><textarea readonly rows="5" aria-label="Mensaje para el cliente" style="font-size:13px;color:var(--mute);line-height:1.45">${esc(msg)}</textarea>
-  <div class="shf"><button data-a="copiar" data-l="${esc(msg)}">Copiar mensaje</button>${p.correo?`<button data-a="mcod" data-p="${esc(id)}">Enviar por correo</button>`:''}${btnWA('prestamo',p,'Enviar por WhatsApp')}${p.estado==='en_uso'?btnWA('aviso',p,'Recordatorio'):''}</div>${p.correo?'':'<p class="hint" style="margin-top:8px">Si escribes el correo de quien recibe al prestar, también se lo puedes enviar por correo.</p>'}`,'Código de préstamo');
+  <div class="shf"><button data-a="copiar" data-l="${esc(msg)}">Copiar mensaje</button>${p.correo?`<button data-a="mcod" data-p="${esc(id)}">Enviar por correo</button>`:''}${btnWA('prestamo',p,'Enviar por WhatsApp')}${p.estado==='en_uso'?btnWA('aviso',p,'Recordatorio'):''}</div>${S.demo&&p.estado==='en_uso'?`<button class="demofill" style="margin-top:10px" data-a="democli" data-c="${esc(p.maquina)}">Devolver como cliente (ticket de prueba)</button>`:''}${p.correo?'':'<p class="hint" style="margin-top:8px">Si escribes el correo de quien recibe al prestar, también se lo puedes enviar por correo.</p>'}`,'Código de préstamo');
 }
 function resultado(p){if(p.estado==='en_uso')return 'En uso';if(p.estado==='por_revisar')return 'Por revisar';if(p.estado==='incidencia')return 'Incidencia abierta';if(p.resultado==='incidencia')return 'Incidencia resuelta';return p.atraso?'Conforme, con atraso':'Conforme'}
 const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='incidencia'||p.resultado==='incidencia'||p.atraso)?'bad':'ok';
@@ -1127,7 +1136,7 @@ const X='<button class="x" data-a="cerrar" aria-label="Cerrar">×</button>';
 
 function sNueva(){
   abrir(`<div class="shh"><h2>Nuevo equipo</h2>${X}</div><p class="sub">Se crea la ficha del equipo con su código (M + número) y el de sus 6 cables (código del equipo + C + número). Ningún código se repite. Después ingresas sus fotos y datos en su ficha.</p>
-  <label class="f">Nombre del equipo<input id="nnom" placeholder="Generador portátil 5 kW" autocomplete="off"></label><p class="err" id="nerr"></p>
+  ${S.demo?'<button class="demofill dfs" data-a="nfill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Autocompletar nombre de prueba</button>':''}<label class="f">Nombre del equipo<input id="nnom" placeholder="Generador portátil 5 kW" autocomplete="off"></label><p class="err" id="nerr"></p>
   <div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="registrar">Crear equipo</button></div>`,'Nuevo equipo');
   $('#sh').classList.add('shsol');
   setTimeout(()=>{const n=$('#nnom');if(n)n.focus()},60);
@@ -1141,7 +1150,7 @@ function sEtq(code,nueva){
 }
 function sPrestar(code){
   const m=S.maq[code];if(!m)return;SS={kind:'sal',code,fotos:{...(m.ref||{})},stage:{k:'inicio'},prev:SS&&SS.kind!=='sal'?SS:null};const h=hoy(),its=fotoItems(m),okRef=its.every(x=>SS.fotos[x.code]);
-  abrir(`<div class="shh"><h2>Prestar ${esc(m.code)}</h2>${X}</div><p class="sub">${esc(m.nombre)}</p>
+  abrir(`<div class="shh"><h2>Prestar ${esc(m.code)}</h2>${X}</div><p class="sub">${esc(m.nombre)}</p>${S.demo?'<button class="demofill dfs" data-a="pfill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Autocompletar datos de prueba</button>':''}
   <label class="f">Persona o empresa que lo recibe<input id="fcli" placeholder="Constructora Los Andes" autocomplete="off"></label>
   <label class="f">Correo de quien recibe <span style="color:var(--mute);font-weight:400">(opcional: le llegará su código y la ficha final)</span><input id="fmail" type="email" inputmode="email" placeholder="nombre@empresa.cl" autocomplete="off"></label>
   <label class="f">Teléfono de quien recibe <span style="color:var(--mute);font-weight:400">(opcional: para enviarle los mensajes por WhatsApp)</span><input id="ftel" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="off"></label>
@@ -1213,7 +1222,7 @@ document.addEventListener('input',e=>{const t=e.target;if(S.dr&&(t.dataset.fd!==
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!(CORREO&&CORREO.fijo&&$('#mfq')))cerrar()});
 document.addEventListener('input',e=>{if(!PR_D||!e.target)return;if(e.target.id==='prasu'||e.target.id==='prcue'){const m=PR_D[PR_T];m[e.target.id==='prasu'?'asunto':'cuerpo']=e.target.value;m.editado=true;const pv=$('#prprev');if(pv)pv.innerHTML=prPrev();document.querySelectorAll('.prest button').forEach(x=>x.classList.remove('on'));const tg=$('#prtag');if(tg)tg.hidden=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['okpwin','segpw2','segoffin','segcurin'].includes(e.target.id)){e.preventDefault();const m={okpwin:'okpw',segpw2:'segguardar',segoffin:'segoff',segcurin:'segcur'}[e.target.id],bt=document.querySelector(`[data-a=${m}]`);if(bt)bt.click();return}if(e.key==='Escape'&&document.querySelector('#okq,#segq')){document.querySelectorAll('#okq,#segq').forEach(x=>x.remove());return}if(e.key==='Enter'&&e.target.id==='tsin'){e.preventDefault();const b=document.querySelector('[data-a=tsok]');if(b)b.click();return}if(e.key==='Escape'&&$('#tsq')){$('#tsq').remove();return}if(e.key==='Enter'&&e.target.id==='mxin'){e.preventDefault();const b=document.querySelector('[data-a=mxadd]');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='pclave'){e.preventDefault();const b=document.querySelector('[data-a=pver]');if(b)b.click();return}if(e.key==='Escape'){const nq=$('#nomq');if(nq&&!nq.hidden){nq.hidden=true;return}const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}if(S.perfBq!=null){S.perfBq=null;render();return}}if(e.key==='Escape'){const f=$('#mfq');if(f&&!f.hidden){f.hidden=true;return}if(CORREO&&CORREO.fijo&&f)return}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
-window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(SS&&SS.test&&location.hash!=='#devolver-'+SS.done)SS=null;if(location.hash!=='#perfiles'){S.perf=null;S.perfClave=null;S.perfBq=null}if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(S.demo&&!/^#(usuario|devolver)-/.test(location.hash))S.demoPass=null;if(SS&&SS.test&&location.hash!=='#devolver-'+SS.done)SS=null;if(location.hash!=='#perfiles'){S.perf=null;S.perfClave=null;S.perfBq=null}if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
 
 (()=>{let drag=null;
   const fijar=(el,w)=>{w=Math.max(260,Math.min(560,Math.round(w)));el.style.setProperty('--cw',w+'px');return w};
@@ -1268,6 +1277,11 @@ document.addEventListener('click',async e=>{
   case 'tmno':{const q=$('#tmq');if(b.id==='tmq'&&e.target!==b)break;if(q)q.remove();break}
   case 'demoon':{const q=$('#tmq');if(q)q.remove();if(S.demo){toast('Ya estás en modo prueba');break}S.demo=true;S.sel=null;location.hash='#panel';render();toast('Modo prueba activado');break}
   case 'demooff':{location.hash='#panel';location.reload();break}
+  case 'democli':cerrar();location.hash='#usuario-'+c;break;
+  case 'tktfill':{const i=$('#pcod');if(i){i.value=b.dataset.v;i.focus()}break}
+  case 'pfill':{const v={fcli:'Cliente de prueba',fmail:'cliente.prueba@ejemplo.cl',ftel:'+56 9 1234 5678'};for(const k in v){const i=$('#'+k);if(i)i.value=v[k]}const h=hoy(),fe=$('#fent'),fd=$('#fdev');if(fe)fe.value=h;if(fd)fd.value=masDias(h,7);toast('Datos de prueba listos');break}
+  case 'nfill':{const i=$('#nnom');if(i){const n=Object.keys(S.maq).length+1;i.value='Equipo de prueba '+n}break}
+  case 'dfill':{const v={marca:'Honda',modelo:'EU70is',serie:'PRUEBA-'+String(Date.now()).slice(-6),ubicacion:'Estante de prueba',notas:'Datos de prueba'};document.querySelectorAll('[data-fd]').forEach(i=>{const k=i.dataset.fd;if(v[k]==null||i.value)return;i.value=v[k];i.dispatchEvent(new Event('input',{bubbles:true}))});toast('Datos de prueba listos: toca Guardar');break}
   case 'demofill':{if(!S.demo||!SS)break;const F=fotosDe();if(!F)break;const{m,its,fotos}=F,L=its.filter(x=>!fotos[x.code]);b.disabled=true;
     for(const it of L){const i=its.indexOf(it);const blob=await comprimir(fotoPrueba(it,m,i),420,.7);await guardarFoto(it.code,blob,false)}
     toast(`${pl(L.length,'foto de prueba lista','fotos de prueba listas')}`);break}
@@ -1304,7 +1318,9 @@ document.addEventListener('click',async e=>{
   case 'baja':sBaja(c);break;
   case 'pol':sPol();break;
   case 'rev':sRev(pid);break;
-  case 'pentrar':{const v=($('#pcod')||{}).value||'',pe=$('#perr'),mal=t=>{if(pe)pe.innerHTML=`<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">${esc(t)}</p>`};if(!normCod(v)){mal('Escribe el código de préstamo.');break}b.textContent='Revisando…';if(pe)pe.innerHTML='';const er=await abrirPortal(c,v,false);if(er){mal(er);b.textContent='Entrar'}else toast('✓ Código aceptado');break}
+  case 'pentrar':{const v=($('#pcod')||{}).value||'',pe=$('#perr'),mal=t=>{if(pe)pe.innerHTML=`<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">${esc(t)}</p>`};if(!normCod(v)){mal('Escribe el código de préstamo.');break}
+    if(S.demo){const p=activo(c);if(p&&p.estado==='en_uso'&&normCod(p.codigo||'')===normCod(v)){S.demoPass=c;SS=null;render();toast('✓ Código aceptado (prueba)')}else mal('El código no coincide con el préstamo de prueba.');break}
+    b.textContent='Revisando…';if(pe)pe.innerHTML='';const er=await abrirPortal(c,v,false);if(er){mal(er);b.textContent='Entrar'}else toast('✓ Código aceptado');break}
   case 'login':case 'signup':{const em=($('#lmail')||{}).value||'',pw=($('#lpass')||{}).value||'',le=$('#lerr');if(!em.trim()||pw.length<6){le.textContent='Escribe tu correo y una contraseña de al menos 6 caracteres.';break}le.textContent='';b.textContent=a==='login'?'Entrando…':'Creando…';
     const r=a==='login'?await sb.auth.signInWithPassword({email:em.trim(),password:pw}):await sb.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:BASE}});
     if(r.error){le.textContent=r.error.message;b.textContent=a==='login'?'Entrar':'Crear cuenta nueva';break}
@@ -1464,7 +1480,7 @@ async function abrirPortal(maq,codigo,silencioso){
   try{localStorage.setItem('cod-'+m.code,cod)}catch(e){}
   render();return null;
 }
-function intentarPortal(){if(!sb||!cliVista())return;const maq=maqDeHash();if(!maq||(portal&&portal.maquina===maq))return;let c=null;try{c=localStorage.getItem('cod-'+maq)}catch(e){}if(c)abrirPortal(maq,c,true)}
+function intentarPortal(){if(!sb||S.demo||!cliVista())return;const maq=maqDeHash();if(!maq||(portal&&portal.maquina===maq))return;let c=null;try{c=localStorage.getItem('cod-'+maq)}catch(e){}if(c)abrirPortal(maq,c,true)}
 async function aplicarSesion(s){
   if(s){const u=await sb.auth.getUser();if(u.error&&(u.error.status===403||/session/i.test(u.error.message||''))){await sb.auth.signOut({scope:'local'});toast('Tu sesión se cerró. Vuelve a entrar con tu correo.');s=null}}
   if(s){const r=await sb.rpc('reclamar_encargado');rol=r.data===true?'encargado':'cliente';me={id:s.user.id,name:s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
