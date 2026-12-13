@@ -931,7 +931,7 @@ async function sCorreoFicha(id,canc){
   const p=S.pre[id];if(!p)return;const lista=DEST().filter(x=>x.f!==false).map(x=>x.m),cli=MAIL.test(p.correo||'')?p.correo:'';
   const m=S.maq[p.maquina]||{},nom=m.nombre||p.maquina,fe=String(p.entrega||'').slice(0,10);
   CORREO={tipo:'ficha',id,blob:null,extra:[],fijo:!canc};
-  abrir(`<div class="shh"><h2>Enviar la ficha del préstamo</h2>${canc?X:''}</div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa los correos y el PDF, y luego confirma el envío.</p>
+  abrir(`<div class="shh"><h2>Enviar la ficha del préstamo</h2>${canc||S.demo?X:''}</div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa los correos y el PDF, y luego confirma el envío.</p>
   <div class="mprev mfic">
    <p class="mlab">Para</p>
    <div class="mgrp"><p class="mgt">Correos de encargados <span class="hint">(registrados con "Ficha PDF" marcado)</span></p>${lista.length?`<ul class="mlist">${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Ninguno marcado en Registro.</p>'}</div>
@@ -1273,7 +1273,7 @@ document.addEventListener('click',async e=>{
   case 'vdias':{const n=+b.dataset.n;if(!(n>=2&&n<=7)||n===venceD())break;const ant=S.vence;S.vence={dias:n};const ok=await put('config','vence',{dias:n});if(!ok){S.vence=ant;render();break}toast(`Por vencer: desde ${n} días antes`);break}
   case 'fil':S.filtro=b.dataset.f;if(S.sel)S.sel=new Set();render();break;
   case 'nueva':sNueva();break;
-  case 'cerrar':if(CORREO&&CORREO.fijo&&$('#mfq'))break;cerrar();break;
+  case 'cerrar':if(CORREO&&CORREO.fijo&&$('#mfq')&&!S.demo)break;cerrar();break;
   case 'mxadd':{const inp=$('#mxin'),er=$('#mxerr'),v=((inp&&inp.value)||'').trim().toLowerCase();if(!MAIL.test(v)){er.textContent='Escribe un correo válido.';inp.focus();break}
     if(paraFicha().includes(v)){er.textContent='Ese correo ya está en la lista.';break}if(CORREO.extra.length>=10){er.textContent='Puedes agregar hasta 10 correos.';break}
     CORREO.extra.push(v);inp.value='';er.textContent='';pintarExtra();inp.focus();break}
@@ -1418,7 +1418,7 @@ document.addEventListener('click',async e=>{
   case 'calno':{if(b.id==='qbox'&&e.target!==b)break;const q=$('#qbox');if(q)q.hidden=true;break}
   case 'mcod':sCorreoCod(pid);break;
   case 'mficha':cerrar();sCorreoFicha(pid,true);break;
-  case 'mconf':{if(!CORREO)break;const ce=$('#merr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';if(ce)ce.textContent='';let r;
+  case 'mconf':{if(!CORREO)break;if(S.demo){CORREO=null;const q=$('#mfq');if(q)q.hidden=true;cerrar();toast('Modo prueba: correo simulado, no se envió');break}const ce=$('#merr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';if(ce)ce.textContent='';let r;
     if(CORREO.tipo==='codigo')r=await invocar('codigo',{prestamo:CORREO.id});
     else{if(!CORREO.blob){b.disabled=false;b.textContent=lbl;break}const p=S.pre[CORREO.id];r=await invocar('ficha',{prestamo:CORREO.id,pdf:await aB64(CORREO.blob),incluirCliente:!!($('#mcli')&&$('#mcli').checked),extra:CORREO.extra,nota:(p&&p.nota)||''})}
     if(r.error){b.disabled=false;b.textContent=lbl;const q=$('#mfq');if(q)q.hidden=true;if(ce)ce.textContent=r.error;break}
