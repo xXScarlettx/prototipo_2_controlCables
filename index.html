@@ -342,6 +342,11 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .tkh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a07800;margin-bottom:8px}
 .tkt dl{margin:0 0 12px;display:grid;gap:6px}.tkt dl div{display:flex;justify-content:space-between;gap:12px;font-size:14px}.tkt dt{opacity:.75}.tkt dd{margin:0;font-weight:600;text-align:right}
 .tkc{font-size:20px;letter-spacing:.08em}.tkn{margin:0;font-size:14px}.tkt .demofill{margin:0}
+.demob{flex-wrap:wrap}.demob .demot{flex:1 1 100%;flex-direction:row;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:inherit;border-top:1px solid rgba(255,255,255,.15);padding-top:10px;margin-top:2px}
+.demot>span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f5b800;margin-right:4px}
+.demot button{display:flex;align-items:center;gap:10px;background:#fff8e1!important;color:#3d2e00!important;border:1.5px dashed #d9a400!important;border-radius:10px;height:auto;min-height:40px;padding:6px 12px;font-weight:400}
+.demot b{font-size:14px}.demot i{font-style:normal;font-size:16px;font-weight:700;letter-spacing:.06em}.demot small{font-size:12px;color:#6b4e00}
+@media(max-width:640px){.demot button{flex:1 1 100%;justify-content:space-between}}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -525,7 +530,7 @@ function render(){
   if(r==='entrar'){$('#main').innerHTML=rEntrar();return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
   $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
-  if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda ni se envía. Usa los botones amarillos para autocompletar fotos, datos y el ticket del cliente.</span></div><button data-a="demooff">Salir</button></div>`);
+  if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda ni se envía. Usa los botones amarillos para autocompletar fotos, datos y el ticket del cliente.</span></div><button data-a="demooff">Salir</button>${tktsPrueba().length?`<div class="demot"><span>Tickets de prueba</span>${tktsPrueba().map(p=>`<button data-a="democli" data-c="${esc(p.maquina)}"><b class="mono">${esc(p.maquina)}</b><i class="mono">${esc(p.codigo)}</i><small>Devolver como cliente →</small></button>`).join('')}</div>`:''}</div>`);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
 }
 function rSide(){
@@ -1176,6 +1181,14 @@ function sRev(id){
   <div class="cmps">${its.map(x=>`<div class="cmp"><div class="cmph"><b>${esc(x.nombre)}</b><span class="mono">${esc(x.code)}</span>${ab?`<label class="chk"><input type="checkbox" data-inc value="${esc(x.code)}">Tiene un problema</label>`:inc.includes(x.code)?'<span class="tag bad" style="margin-left:auto">con problema</span>':''}</div><div class="cmpg">${img(sal[x.code],'Salida')}${img(reg[x.code],'Devolución',x.code===m.code?'No se pide al devolver':'')}</div></div>`).join('')}</div>${pie}`,tit);
 }
 function sPol(){abrir(`<div class="shh"><h2>Políticas de préstamo</h2>${X}</div><p class="sub">El cliente las ve en la pantalla de devolución.</p><label class="f">Texto<textarea id="ptxt" rows="6">${esc(S.pol||POL_DEF)}</textarea></label><div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="gpol">Guardar</button></div>`,'Políticas')}
+async function semillaPrueba(){const h=hoy(),now=Date.now(),D={marca:'Honda',modelo:'EU70is',serie:'PRUEBA',ubicacion:'Estante de prueba',notas:'Equipo de prueba'};
+  const defs=[['T01','Generador de prueba',null],['T02','Soldadora de prueba',{ent:-3,dev:4,est:'en_uso'}],['T03','Compresor de prueba',{ent:-7,dev:0,est:'por_revisar'}]];
+  for(const[code,nombre,pr]of defs){if(S.maq[code])continue;const cables=[1,2,3,4,5,6].map(k=>({code:code+'-C'+k,nombre:'Cable '+k,desc:''}));const m={code,n:0,nombre,cables,datos:{...D,nombre},ref:{},baja:false,creada:now,demo:true};
+    const its=fotoItems(m);for(let i=0;i<its.length;i++){const url=await subir(await comprimir(fotoPrueba(its[i],m,i),420,.7));m.ref[its[i].code]={url,ts:now,manual:false}}
+    m.foto=m.ref[code].url;S.maq[code]=m;
+    if(pr){const id='Pdemo'+code;const p={id,maquina:code,cliente:'Cliente de prueba',entrega:masDias(h,pr.ent),devolucion:masDias(h,pr.dev),estado:pr.est,codigo:generarCodigo(),salida:{...m.ref},correo:'cliente.prueba@ejemplo.cl',telefono:'+56912345678',envios:{},creado:now+pr.dev};
+      if(pr.est==='por_revisar')p.regreso={...m.ref};S.pre[id]=p}}}
+function tktsPrueba(){return Object.values(S.pre).filter(p=>p.estado==='en_uso'&&!(S.demoBase&&S.demoBase.has(p.id))).sort((a,b)=>a.maquina.localeCompare(b.maquina))}
 function menuPrueba(){let q=$('#tmq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='tmq';q.dataset.a='tmno';
   q.innerHTML=`<div class="qbox tmbox" role="dialog" aria-modal="true" aria-labelledby="tmt"><p id="tmt">Modo prueba</p><small>Elige qué quieres probar.</small>
   <button class="tmop" data-a="demoon"><b>${S.demo?'Modo prueba activo':'Probar el flujo con fotos'}</b><span>Las pantallas de fotos se rellenan solas. Nada se guarda ni se envía.</span></button>
@@ -1275,7 +1288,7 @@ document.addEventListener('click',async e=>{
   case 'elimsi':{const m=S.maq[c];if(!m)break;b.disabled=true;const ok=await borrarEquipo(m);if(!ok){b.disabled=false;const er=$('#elerr');if(er)er.textContent='No se pudo eliminar. Intenta de nuevo.';break}const q=$('#elq');if(q)q.remove();if(location.hash==='#equipo-'+m.code)location.hash='panel';render();toast(`${m.code} ${m.nombre} eliminado`);break}
   case 'tstask':{let ok=false;try{ok=sessionStorage.getItem('cc-tst')==='1'}catch(x){}if(ok){menuPrueba();break}let q=$('#tsq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='tsq';q.dataset.a='tsno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="tst"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true" style="color:#0a2a52"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="#f5b800" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="10.5" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.5V9a1.7 1.7 0 0 1 3.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><p id="tst">Modo prueba</p><small>Escribe la contraseña de prueba para entrar.</small><input id="tsin" type="password" autocomplete="off" aria-label="Contraseña de prueba" style="margin-top:10px"><p class="err" id="tserr" role="alert"></p><div class="shf" style="margin-top:10px"><button data-a="tsno">Cancelar</button><button class="pri" data-a="tsok">Entrar</button></div></div>`;document.body.appendChild(q);setTimeout(()=>{const i=$('#tsin');if(i)i.focus()},40);break}
   case 'tmno':{const q=$('#tmq');if(b.id==='tmq'&&e.target!==b)break;if(q)q.remove();break}
-  case 'demoon':{const q=$('#tmq');if(q)q.remove();if(S.demo){toast('Ya estás en modo prueba');break}S.demo=true;S.sel=null;location.hash='#panel';render();toast('Modo prueba activado');break}
+  case 'demoon':{const q=$('#tmq');if(q)q.remove();if(S.demo){toast('Ya estás en modo prueba');break}S.demo=true;S.sel=null;S.demoBase=new Set(Object.keys(S.pre));location.hash='#panel';render();toast('Preparando equipos de prueba…');await semillaPrueba();S.filtro='todas';render();toast('Modo prueba listo: 3 equipos de prueba');break}
   case 'demooff':{location.hash='#panel';location.reload();break}
   case 'democli':cerrar();location.hash='#usuario-'+c;break;
   case 'tktfill':{const i=$('#pcod');if(i)i.value=b.dataset.v;const e2=$('#perr');if(e2)e2.innerHTML='';break}
