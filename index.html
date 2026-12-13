@@ -329,6 +329,13 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .vseg button.on{background:#0a2a52!important;color:#fff!important;border-color:#0a2a52!important;box-shadow:inset 0 -3px 0 #f08a24}.vseg button:not(.on):hover{border-color:#f08a24}
 .vun{font-size:13px;color:var(--mute);margin-left:6px}.vej{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}.vej b{color:var(--ink);font-weight:600}
 @media(max-width:640px){.vpan{grid-template-columns:1fr}.vseg{flex-wrap:wrap}.vseg button{flex:1 1 0;min-width:0}.vun{flex-basis:100%;margin:2px 0 0}}
+.demob{display:flex;align-items:center;gap:12px;background:#0a2a52;color:#fff;border-radius:12px;padding:10px 14px;margin:0 0 14px;box-shadow:inset 4px 0 0 #f5b800}
+.demob svg{width:22px;height:22px;flex:none;color:#f5b800}.demob div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.35}.demob b{font-size:14px}.demob span{opacity:.85}
+.demob button{flex:none;background:#f5b800;color:#0a2a52;border-color:#f5b800;font-weight:700}
+.demofill{width:100%;justify-content:center;gap:8px;margin:0 0 12px;background:#fff4d1;border:1.5px dashed #d9a400;color:#6b4e00;font-weight:600;min-height:44px}
+.demofill svg{width:20px;height:20px}html.oscuro .demofill{background:#2a2410;color:#f5d36b}
+.tmbox{text-align:left}.tmop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin-top:10px;padding:12px 14px;height:auto;border-radius:10px;white-space:normal}
+.tmop span{font-size:13px;color:var(--mute);font-weight:400}.tmop:hover{border-color:#f5b800}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -472,7 +479,7 @@ function pasa(m,f){const e=est(m);if(f==='todas')return e.k!=='baja';if(f==='uso
 async function put(col,id,obj){
   if(col==='config'){if(id==='politicas')S.pol=obj.texto;else if(id==='correos')S.cor=obj}else (col==='maquinas'?S.maq:S.pre)[id]=obj;
   render();
-  if(!sb||rol!=='encargado'||portal)return true;
+  if(!sb||rol!=='encargado'||portal||S.demo)return true;
   try{const r=col==='maquinas'?await sb.from('maquinas').upsert(M2DB(obj)):col==='prestamos'?await sb.from('prestamos').upsert(P2DB(obj)):await sb.from('config').upsert({clave:id,valor:obj});if(r.error)throw r.error;return true}
   catch(e){toast('No se pudo guardar: '+((e&&e.message)||'intenta de nuevo'));recargar();return false}
 }
@@ -512,6 +519,7 @@ function render(){
   if(r==='entrar'){$('#main').innerHTML=rEntrar();return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
   $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
+  if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda ni se envía. En cada pantalla de fotos usa «Rellenar con fotos de prueba».</span></div><button data-a="demooff">Salir</button></div>`);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
 }
 function rSide(){
@@ -596,7 +604,8 @@ function etapa(){
 }
 function bloqueFotos(){
   const F=fotosDe();if(!F)return '';const{its,fotos}=F,n=its.filter(x=>fotos[x.code]).length,tot=its.length||1,etq=SS.kind==='reg'?'cables ingresados':'fotos ingresadas';
-  return `<div class="stage" aria-live="polite">${etapa()}</div>
+  const falta=its.filter(x=>!fotos[x.code]).length;
+  return `${S.demo&&falta?`<button class="demofill" data-a="demofill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Rellenar con fotos de prueba (${falta})</button>`:''}<div class="stage" aria-live="polite">${etapa()}</div>
   <div class="prog"><b>${n} de ${its.length} ${etq}</b><span class="bar"><i style="width:${Math.round(n/tot*100)}%"></i></span></div>
   <div class="chk6"><div class="ch6 hd"><span>${SS.kind==='reg'?'Cable':'Etiqueta'}</span><span>N°</span><span>Imagen</span><span>Ingreso</span></div>${its.map(x=>{const h=!!fotos[x.code],u=h&&okUrl(fotos[x.code].url);
     return `<button class="ch6 ${h?'ok':''}" data-a="obj" data-c="${esc(x.code)}" aria-label="${esc(x.nombre)}: ${h?'ingresado':'falta la foto'}"><span><b>${esc(x.nombre)}</b><small class="mono">${esc(x.code)}</small></span><span class="num">${x.n}</span><span class="th">${u?`<img src="${esc(u)}" alt="">`:''}</span><span class="box">${h?'✓':''}</span></button>`}).join('')}</div><p class="ley6"><span><i class="k">✓</i>Ingresado</span><span><i></i>Falta</span></p>`;
@@ -887,6 +896,7 @@ async function comprobarCorreo(forzar){if(S.mest&&S.mest.e==='chk'&&!forzar)retu
   const r=await invocar('estado',{});const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   S.mest=r&&r.estado==='online'?{e:'on',at:Date.now(),t}:{e:'off',at:Date.now(),m:(r&&(r.motivo||r.error))||'sin respuesta'};render()}
 async function invocar(tipo,extra){
+  if(S.demo)return{error:'Modo prueba: el correo no se envía.'};
   if(!sb)return{error:'Modo de prueba: sin conexión a la nube, el correo no se envía.'};
   try{const{data,error}=await sb.functions.invoke('correo',{body:{tipo,sitio:BASE,...(extra||{})}});
     if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}return{error:m}}return data||{error:'Sin respuesta.'}}
@@ -1016,7 +1026,7 @@ function aeDraw(){const c=$('#aecv');if(!c||!AE)return;const{w,h,S0}=aeLim(),g=c
 function aeZoom(z){if(!AE)return;AE.z=Math.max(1,Math.min(4,z));const r=$('#aezoom');if(r)r.value=AE.z;aeDraw()}
 function recortarAv(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=160,c=document.createElement('canvas');c.width=c.height=n;const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('No se pudo leer esa imagen.'))};im.src=u})}
 function aeExport(){const c=$('#aecv'),o=document.createElement('canvas');o.width=o.height=256;o.getContext('2d').drawImage(c,0,0,256,256);return o.toDataURL('image/jpeg',.85)}
-async function guardarAv(url){if(!S.local&&sb){const{error}=await sb.from('config').upsert({clave:'avatar:'+me.id,valor:{url}});if(error)throw error;sb.auth.updateUser({data:{avatar:null}}).catch(()=>{})}me.avatarUrl=url;lsSet('av',url)}
+async function guardarAv(url){if(S.demo)throw new Error('En modo prueba no se cambia la foto.');if(!S.local&&sb){const{error}=await sb.from('config').upsert({clave:'avatar:'+me.id,valor:{url}});if(error)throw error;sb.auth.updateUser({data:{avatar:null}}).catch(()=>{})}me.avatarUrl=url;lsSet('av',url)}
 const BOT_P={actual:{t:'Original',d:'Azul marino / amarillo',v:null,bg:'linear-gradient(90deg,#0a2a52 50%,#ffd604 50%)',tx:'#fff'},acero:{t:'A · Azul acero',d:'Recomendado: calmo',v:{c:'#2f5d9c'},bg:'#2f5d9c',tx:'#fff'},mostaza:{t:'B · Mostaza suave',d:'Marca, menos brillo',v:{c:'#d6b25a'},bg:'#d6b25a',tx:'#2a1f05'},borde:{t:'C · Solo contorno',d:'Amarillo solo en la línea',v:{c:'#c9a227',borde:1},bg:'transparent',tx:'#b8901d',bd:'1.5px solid #c9a227'},
   vidrio:{t:'D · Vidrio',d:'Botón translúcido (glass)',v:{vidrio:1},bg:'rgba(255,255,255,.16)',tx:'var(--ink)',bd:'1px solid rgba(255,255,255,.4)',ex:'backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.4)'},
   neu:{t:'E · Neumorfismo',d:'Botón en relieve suave',v:{neu:1},bg:'var(--card)',tx:'var(--ink)',bd:'0',ex:'box-shadow:3px 3px 7px light-dark(rgba(16,42,90,.22),rgba(0,0,0,.6)),-3px -3px 7px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07))'}};
@@ -1157,13 +1167,30 @@ function sRev(id){
   <div class="cmps">${its.map(x=>`<div class="cmp"><div class="cmph"><b>${esc(x.nombre)}</b><span class="mono">${esc(x.code)}</span>${ab?`<label class="chk"><input type="checkbox" data-inc value="${esc(x.code)}">Tiene un problema</label>`:inc.includes(x.code)?'<span class="tag bad" style="margin-left:auto">con problema</span>':''}</div><div class="cmpg">${img(sal[x.code],'Salida')}${img(reg[x.code],'Devolución',x.code===m.code?'No se pide al devolver':'')}</div></div>`).join('')}</div>${pie}`,tit);
 }
 function sPol(){abrir(`<div class="shh"><h2>Políticas de préstamo</h2>${X}</div><p class="sub">El cliente las ve en la pantalla de devolución.</p><label class="f">Texto<textarea id="ptxt" rows="6">${esc(S.pol||POL_DEF)}</textarea></label><div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="gpol">Guardar</button></div>`,'Políticas')}
+function menuPrueba(){let q=$('#tmq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='tmq';q.dataset.a='tmno';
+  q.innerHTML=`<div class="qbox tmbox" role="dialog" aria-modal="true" aria-labelledby="tmt"><p id="tmt">Modo prueba</p><small>Elige qué quieres probar.</small>
+  <button class="tmop" data-a="demoon"><b>${S.demo?'Modo prueba activo':'Probar el flujo con fotos'}</b><span>Las pantallas de fotos se rellenan solas. Nada se guarda ni se envía.</span></button>
+  <button class="tmop" data-a="testdev"><b>Ver «Devolución enviada»</b><span>La pantalla que ve el cliente al terminar.</span></button>
+  <div class="shf" style="margin-top:12px"><button data-a="tmno">Cerrar</button></div></div>`;document.body.appendChild(q);q.querySelector('.tmop').focus()}
 function sBaja(code){const m=S.maq[code];if(!m)return;let q=$('#bjq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='bjq';q.dataset.a='bajano';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="bjt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7l2-3h14l2 3M9.5 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="bjt">¿Estás seguro de quitar este equipo del Inicio?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(m.nombre)}</p><small>Pasará a "Dadas de baja". Su historial de préstamos se mantiene y su código no se vuelve a usar.</small><div class="shf" style="margin-top:14px"><button data-a="bajano">Cancelar</button><button class="dan" data-a="bajaok" data-c="${esc(m.code)}">Confirmar</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=bajano]').focus()}
 
 async function cargar(f){if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){}}return await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)})}
 function lienzo(src,mx){const w0=src.naturalWidth||src.width,h0=src.naturalHeight||src.height,k=Math.min(1,mx/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return[c,x]}
 function leerQR(src){if(typeof jsQR!=='function')return null;for(const mx of[900,1500]){const[c,x]=lienzo(src,mx),d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,c.width,c.height,{inversionAttempts:'dontInvert'});if(r&&r.data)return codigoDe(r.data)}return null}
+function fotoPrueba(it,m,i){const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d'),gen=esG(it.code),maq=it.code===m.code;
+  const fondos=['#2f3b4c','#3b4a3c','#4a3b3b','#3b3f4a','#45403a','#3a4548','#433a4a','#3e3e3e'];x.fillStyle=fondos[i%fondos.length];x.fillRect(0,0,640,480);
+  x.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<640;k+=32)x.fillRect(k,0,1,480);
+  const cab=(y,col)=>{x.strokeStyle=col;x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(30,y);x.bezierCurveTo(200,y-90,300,y+90,470,y);x.stroke()};
+  if(gen){['#f5b800','#e24b4a','#378add','#1d9e75','#ffffff','#d85a30'].forEach((col,k)=>cab(110+k*52,col))}
+  else if(maq){x.fillStyle='#d9a400';x.fillRect(90,120,300,220);x.fillStyle='#0a2a52';x.fillRect(110,140,120,80);x.fillStyle='#222';for(let k=0;k<6;k++){x.beginPath();x.arc(130+k*45,300,14,0,7);x.fill()}}
+  else cab(250,['#f5b800','#e24b4a','#378add','#1d9e75','#ffffff','#d85a30'][i%6]);
+  if(!gen){const o=typeof qrcode==='function'?(()=>{const q=qrcode(0,'M');q.addData(qrTexto(it.code));q.make();return q})():null;
+    x.fillStyle='#fff';x.fillRect(420,110,190,250);if(o){const n=o.getModuleCount(),k=Math.floor(150/n),ox=420+(190-k*n)/2;x.fillStyle='#000';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(o.isDark(r,cc))x.fillRect(ox+cc*k,130+r*k,k,k)}
+    x.fillStyle='#000';x.font='bold 22px monospace';x.textAlign='center';x.fillText(it.code,515,330)}
+  x.fillStyle='rgba(10,42,82,.85)';x.fillRect(0,420,640,60);x.fillStyle='#f5b800';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('FOTO DE PRUEBA',20,457);x.fillStyle='#fff';x.font='18px sans-serif';x.textAlign='right';x.fillText(String(it.nombre||it.code).slice(0,32),620,457);
+  return c}
 function comprimir(src,mx,q){const[c]=lienzo(src,mx);return new Promise(ok=>c.toBlob(b=>ok(b),'image/jpeg',q))}
-async function subir(blob){if(sb){const carp=portal?'devoluciones':'equipos',maq=portal?portal.maquina:((SS&&(SS.code||(S.pre[SS.pid]||{}).maquina))||'x'),id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),path=`${carp}/${maq}/${id}.jpg`;
+async function subir(blob){if(sb&&!S.demo){const carp=portal?'devoluciones':'equipos',maq=portal?portal.maquina:((SS&&(SS.code||(S.pre[SS.pid]||{}).maquina))||'x'),id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),path=`${carp}/${maq}/${id}.jpg`;
   const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;const pu=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;try{LOC[pu]=URL.createObjectURL(blob)}catch(e){}return pu}return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(blob)})}
 async function guardar(it,blob,manual){
   it.msg='Guardando foto…';it.err=false;it.busy=true;repaintCaps();
@@ -1237,14 +1264,20 @@ document.addEventListener('click',async e=>{
   case 'elim':{const m=S.maq[c];if(!m)break;let q=$('#elq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='elq';q.dataset.a='elimno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="elt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="elt">¿Deseas eliminar este equipo?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(m.nombre)}</p><small>Desaparece de la plataforma. Su historial de préstamos se guarda en Registro y su código no se vuelve a usar.</small><p class="err" id="elerr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="elimno">Cancelar</button><button class="dan" data-a="elimsi" data-c="${esc(m.code)}">Confirmar</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=elimno]').focus();break}
   case 'elimno':{const q=$('#elq');if(b.id==='elq'&&e.target!==b)break;if(q)q.remove();break}
   case 'elimsi':{const m=S.maq[c];if(!m)break;b.disabled=true;const ok=await borrarEquipo(m);if(!ok){b.disabled=false;const er=$('#elerr');if(er)er.textContent='No se pudo eliminar. Intenta de nuevo.';break}const q=$('#elq');if(q)q.remove();if(location.hash==='#equipo-'+m.code)location.hash='panel';render();toast(`${m.code} ${m.nombre} eliminado`);break}
-  case 'tstask':{let ok=false;try{ok=sessionStorage.getItem('cc-tst')==='1'}catch(x){}if(ok){const t=document.createElement('button');t.dataset.a='testdev';document.body.appendChild(t);t.click();t.remove();break}let q=$('#tsq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='tsq';q.dataset.a='tsno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="tst"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true" style="color:#0a2a52"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="#f5b800" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="10.5" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.5V9a1.7 1.7 0 0 1 3.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><p id="tst">Modo prueba</p><small>Escribe la contraseña de prueba para entrar.</small><input id="tsin" type="password" autocomplete="off" aria-label="Contraseña de prueba" style="margin-top:10px"><p class="err" id="tserr" role="alert"></p><div class="shf" style="margin-top:10px"><button data-a="tsno">Cancelar</button><button class="pri" data-a="tsok">Entrar</button></div></div>`;document.body.appendChild(q);setTimeout(()=>{const i=$('#tsin');if(i)i.focus()},40);break}
+  case 'tstask':{let ok=false;try{ok=sessionStorage.getItem('cc-tst')==='1'}catch(x){}if(ok){menuPrueba();break}let q=$('#tsq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='tsq';q.dataset.a='tsno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="tst"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true" style="color:#0a2a52"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="#f5b800" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="10.5" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.5V9a1.7 1.7 0 0 1 3.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><p id="tst">Modo prueba</p><small>Escribe la contraseña de prueba para entrar.</small><input id="tsin" type="password" autocomplete="off" aria-label="Contraseña de prueba" style="margin-top:10px"><p class="err" id="tserr" role="alert"></p><div class="shf" style="margin-top:10px"><button data-a="tsno">Cancelar</button><button class="pri" data-a="tsok">Entrar</button></div></div>`;document.body.appendChild(q);setTimeout(()=>{const i=$('#tsin');if(i)i.focus()},40);break}
+  case 'tmno':{const q=$('#tmq');if(b.id==='tmq'&&e.target!==b)break;if(q)q.remove();break}
+  case 'demoon':{const q=$('#tmq');if(q)q.remove();if(S.demo){toast('Ya estás en modo prueba');break}S.demo=true;S.sel=null;location.hash='#panel';render();toast('Modo prueba activado');break}
+  case 'demooff':{location.hash='#panel';location.reload();break}
+  case 'demofill':{if(!S.demo||!SS)break;const F=fotosDe();if(!F)break;const{m,its,fotos}=F,L=its.filter(x=>!fotos[x.code]);b.disabled=true;
+    for(const it of L){const i=its.indexOf(it);const blob=await comprimir(fotoPrueba(it,m,i),420,.7);await guardarFoto(it.code,blob,false)}
+    toast(`${pl(L.length,'foto de prueba lista','fotos de prueba listas')}`);break}
   case 'tsno':{const q=$('#tsq');if(b.id==='tsq'&&e.target!==b)break;if(q)q.remove();break}
   case 'tsok':{const i=$('#tsin'),er=$('#tserr');if(!i)break;if(!i.value){er.textContent='Escribe la contraseña.';i.focus();break}
     let hx='';try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(i.value));hx=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){er.textContent='Este navegador no permite verificarla.';break}
     if(hx!=='060223f4b0898f2275b19ff1d0d124bc25a591be0326f736c88ee5766747ac8f'){er.textContent='Contraseña incorrecta.';i.value='';i.focus();break}
-    try{sessionStorage.setItem('cc-tst','1')}catch(x){}const q=$('#tsq');if(q)q.remove();const t=document.createElement('button');t.dataset.a='testdev';document.body.appendChild(t);t.click();t.remove();break}
+    try{sessionStorage.setItem('cc-tst','1')}catch(x){}const q=$('#tsq');if(q)q.remove();menuPrueba();break}
   case 'limpsave':{const v=+(($('#limpm')||{}).value??6);S.limp={meses:v};S.limpTmp=null;const ok=await put('config','espacio',{gb:+S.espGB||1,meses:v});toast(ok?(v?`Limpieza: fotos de más de ${v} meses`:'Limpieza desactivada'):'No se pudo guardar');break}
-  case 'limpya':{if(!S.esp)break;const v=+(($('#limpm')||{}).value??6);if(!v){toast('Elige cuántos meses guardar');break}const L=limpiables(v);if(!L.n){toast('No hay fotos para limpiar con ese plazo');break}let q=$('#lpq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='lpq';q.dataset.a='limpno';q.dataset.m=v;q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="lpt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="lpt">¿Borrar las fotos de ${L.n} ${L.n===1?'préstamo':'préstamos'}?</p><p class="pbmail">Se liberan ${mbTxt(L.b)}</p><small>Son préstamos cerrados hace más de ${v} meses. Sus datos quedan en Registro, pero sus fotos se borran para siempre.</small><p class="err" id="lperr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="limpno">Cancelar</button><button class="dan" data-a="limpok">Borrar fotos</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=limpno]').focus();break}
+  case 'limpya':{if(S.demo){toast('En modo prueba no se borran fotos');break}if(!S.esp)break;const v=+(($('#limpm')||{}).value??6);if(!v){toast('Elige cuántos meses guardar');break}const L=limpiables(v);if(!L.n){toast('No hay fotos para limpiar con ese plazo');break}let q=$('#lpq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='lpq';q.dataset.a='limpno';q.dataset.m=v;q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="lpt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="lpt">¿Borrar las fotos de ${L.n} ${L.n===1?'préstamo':'préstamos'}?</p><p class="pbmail">Se liberan ${mbTxt(L.b)}</p><small>Son préstamos cerrados hace más de ${v} meses. Sus datos quedan en Registro, pero sus fotos se borran para siempre.</small><p class="err" id="lperr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="limpno">Cancelar</button><button class="dan" data-a="limpok">Borrar fotos</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=limpno]').focus();break}
   case 'limpno':{const q=$('#lpq');if(b.id==='lpq'&&e.target!==b)break;if(q)q.remove();break}
   case 'limpok':{const q=$('#lpq'),v=+(q&&q.dataset.m||6),L=limpiables(v),er=$('#lperr');b.disabled=true;let hechos=0;
     try{const todos=L.L.flatMap(x=>x.ps);for(let i=0;i<todos.length;i+=100){const{error}=await sb.storage.from('fotos').remove(todos.slice(i,i+100));if(error)throw error}
@@ -1258,7 +1291,7 @@ document.addEventListener('click',async e=>{
   case 'prvar':{const t=$('#prcue');if(!t)break;const v='{'+b.dataset.k+'}',i=t.selectionStart??t.value.length,j=t.selectionEnd??i;t.value=t.value.slice(0,i)+v+t.value.slice(j);t.focus();t.selectionStart=t.selectionEnd=i+v.length;PR_D[PR_T].cuerpo=t.value;PR_D[PR_T].editado=true;$('#prprev').innerHTML=prPrev();document.querySelectorAll('.prest button').forEach(x=>x.classList.remove('on'));const tg=$('#prtag');if(tg)tg.hidden=false;break}
   case 'prrst':{PR_D=prDef();prRe();toast('Textos originales restablecidos (falta Guardar)');break}
   case 'prok':{const d=JSON.parse(JSON.stringify(PR_D));const ok=await put('config','proceso',d);if(!ok)break;S.proc=d;cerrar();toast('Proceso guardado');break}
-  case 'testdev':{const m=Object.values(S.maq).filter(x=>!x.baja).sort((a,b)=>(a.n||0)-(b.n||0))[0];const code=m?m.code:'M000';SS={kind:'reg',done:code,test:true,at:Date.now()};location.hash='devolver-'+code;break}
+  case 'testdev':{{const q=$('#tmq');if(q)q.remove()}const m=Object.values(S.maq).filter(x=>!x.baja).sort((a,b)=>(a.n||0)-(b.n||0))[0];const code=m?m.code:'M000';SS={kind:'reg',done:code,test:true,at:Date.now()};location.hash='devolver-'+code;break}
   case 'selmode':{if(!S.sel){S.sel=new Set();render();break}if(!S.sel.size){S.sel=null;render();break}b.dataset.a='selgo';b.click();b.dataset.a='selmode';break}
   case 'selcan':{S.sel=null;render();break}
   case 'seltog':{if(!S.sel)break;if(e.target.closest('a,button:not([data-a=seltog])'))break;S.sel.has(c)?S.sel.delete(c):S.sel.add(c);render();break}
@@ -1329,7 +1362,7 @@ document.addEventListener('click',async e=>{
   case 'pbq':S.perfBq=+i;render();{const ok=document.querySelector('#pbox [data-a=pbqsi]');if(ok)ok.focus()}break;
   case 'pbqno':if(b.id==='pbox'&&e.target!==b)break;S.perfBq=null;render();break;
   case 'pbqsi':case 'pdbq':{const u=S.perf&&S.perf[a==='pdbq'?+i:S.perfBq];if(!u)break;b.disabled=true;
-    const r1=await sb.rpc('bloquear_perfil',{clave:S.perfClave,perfil:u.id,bloquear:a==='pbqsi'});S.perfBq=null;
+    if(S.demo){toast('En modo prueba no se cambian perfiles');break}const r1=await sb.rpc('bloquear_perfil',{clave:S.perfClave,perfil:u.id,bloquear:a==='pbqsi'});S.perfBq=null;
     if(r1.error){render();const er=$('#pberr');if(er)er.textContent='✗ '+r1.error.message;break}
     const r2=await sb.rpc('ver_perfiles',{clave:S.perfClave});if(!r2.error)S.perf=r2.data||[];render();
     toast(a==='pbqsi'?'✓ '+u.correo+' quedó bloqueado':'✓ '+u.correo+' puede volver a ingresar');break}
@@ -1412,9 +1445,9 @@ const LETRAS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function generarCodigo(){const usados=new Set(Object.values(S.pre).filter(p=>p.estado==='en_uso').map(p=>p.codigo));let c;do{const a=crypto.getRandomValues(new Uint8Array(6));c='';for(const n of a)c+=LETRAS[n%LETRAS.length];c=c.slice(0,3)+'-'+c.slice(3)}while(usados.has(c));return c}
 const normCod=t=>{const x=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return x.length===6?x.slice(0,3)+'-'+x.slice(3):x};
 const maqDeHash=()=>{const h=location.hash.slice(1);if(!/^(devolver|equipo|usuario)-/.test(h))return '';return h.split('-')[1].toUpperCase()};
-let tCarga=null;const recargar=()=>{clearTimeout(tCarga);tCarga=setTimeout(cargarTodo,400)};
+let tCarga=null;const recargar=()=>{if(S.demo)return;clearTimeout(tCarga);tCarga=setTimeout(cargarTodo,400)};
 async function cargarTodo(){
-  if(!sb||rol!=='encargado')return;
+  if(!sb||rol!=='encargado'||S.demo)return;
   const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos','ultimo_n','espacio','clave_ok','proceso','vence',...(me&&me.id?['avatar:'+me.id]:[])])]);
   const er=a.error||b.error;if(er){banner('No pudimos leer los datos: '+er.message);return}
   if(portal)return;
